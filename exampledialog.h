@@ -1,11 +1,11 @@
 /**
  * @file exampledialog.h
- * @brief 示例对话框类头文件
+ * @brief Header file for the example dialog class.
  * @author howdy213
- * @date 2026-1-30
- * @version 1.1.0
+ * @date 2026-05-04
+ * @version 2.0.0
  *
- * Copyright 2025-2026 howdy213
+ * @copyright Copyright 2025-2026 howdy213
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,13 +27,16 @@ namespace Ui {
 class ExampleDialog;
 }
 class ExamplePlugin;
+/**
+ * @class ExampleDialog
+ * @brief An example dialog widget.
+ */
 class ExampleDialog : public QWidget {
     Q_OBJECT
 public:
     explicit ExampleDialog(QWidget *parent = nullptr);
     ~ExampleDialog();
-    void setCommand(QMap<QString, QVariant> map);
-    void appCommand(QMap<QString, QVariant> map);
+    void setCommand(QString str);
     void appCommand(QString str);
     ExamplePlugin *plugin = nullptr;
 

@@ -1,11 +1,12 @@
 /**
  * @file examplewidget.h
- * @brief 示例窗口类头文件
+ * @brief This is an example widget. For demonstration purposes,
+ * communication is separated from the UI, but in practice they can be merged.
  * @author howdy213
- * @date 2026-1-30
- * @version 1.1.0
+ * @date 2026-05-04
+ * @version 2.0.0
  *
- * Copyright 2025-2026 howdy213
+ * @copyright Copyright 2025-2026 howdy213
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,24 +22,31 @@
  */
 #ifndef EXAMPLEWIDGET_H
 #define EXAMPLEWIDGET_H
+#include "WECore/def/wedef.h"
+#include "WECore/plugin/wpluginmessage.h"
 #include "exampledialog.h"
-
-#include "WECore/WPlugin/wwidget.h"
 
 #include <QObject>
 
-class ExampleWidget : public WWidget {
+/**
+ * @class ExampleWidget
+ * @brief An example widget that demonstrates integration with the plugin system.
+ */
+class ExampleWidget : public QWidget {
 public:
     Q_OBJECT
 public:
-    ExampleWidget(WEBase *parent = nullptr);
+    explicit ExampleWidget(we::WEBase *parent = nullptr);
     ~ExampleWidget();
-    virtual void receiveMessage(WMetaData &msg);
-    virtual void initWidget();
+    void handleStartCommand();
+    void sendAppCommands(we::WMessage &msg);
+    void handleClearCommand();
+public slots:
+    void initWidget();
 
 private:
-    QMap<QString, QVariant> data;
-    ExampleDialog widget;
+    QString data;               ///< Internal data string.
+    ExampleDialog widget;       ///< Embedded example dialog.
 };
 
 #endif // EXAMPLEWIDGET_H

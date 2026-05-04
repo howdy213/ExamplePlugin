@@ -1,11 +1,11 @@
 /**
  * @file exampleplugin.h
- * @brief 示例插件类头文件
+ * @brief Header file for the example plugin class.
  * @author howdy213
- * @date 2026-1-30
- * @version 1.1.0
+ * @date 2026-05-04
+ * @version 2.0.0
  *
- * Copyright 2025-2026 howdy213
+ * @copyright Copyright 2025-2026 howdy213
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,26 +24,26 @@
 #include "exampledialog.h"
 #include "examplewidget.h"
 
-#include "WECore/WPlugin/wplugininterface.h"
+#include "WECore/plugin/wplugininterface.h"
 
 #include <QObject>
 #include <QtPlugin>
 
+/**
+ * @class ExamplePlugin
+ * @brief An example plugin class that demonstrates how to extend the application.
+ */
 class ExamplePlugin : public QObject, public WPluginInterface {
 public:
     Q_OBJECT
-    Q_PLUGIN_METADATA(IID WPluginInterfaceIID)
+    Q_PLUGIN_METADATA(IID WPluginInterface_iid)
     Q_INTERFACES(WPluginInterface)
-    W_DECLARE_PLUGIN(ExamplePlugin);
-signals:
-    void sendMsg(WMetaData &);
-
 public:
     ExamplePlugin();
     ~ExamplePlugin();
-    bool init(WMetaData &msg) override;
-    void recMsg(WMetaData &msg) override;
-    virtual bool deinit(WMetaData &msg) override;
+    bool init(we::WMessage &msg) override;
+    void recMsg(we::WMessage &msg) override;
+    virtual bool deinit(we::WMessage &msg) override;
 
 private:
     ExampleWidget *widget = nullptr;

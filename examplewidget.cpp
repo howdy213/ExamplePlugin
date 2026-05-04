@@ -1,11 +1,11 @@
 /**
  * @file examplewidget.cpp
- * @brief 示例窗口实现文件
+ * @brief Implementation file for the example widget.
  * @author howdy213
- * @date 2026-1-30
- * @version 1.1.0
+ * @date 2026-05-04
+ * @version 2.0.0
  *
- * Copyright 2025-2026 howdy213
+ * @copyright Copyright 2025-2026 howdy213
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,38 +20,67 @@
  * limitations under the License.
  */
 #include "examplewidget.h"
+#include "WECore/widget/wwidgetmanager.h"
 #include "exampledialog.h"
 
-#include "WECore/WPlugin/wplugin.h"
-#include "WECore/WPlugin/wplugindata.h"
+#include "WECore/plugin/wplugindata.h"
 
 #include <QWidget>
 #include <windows.h>
-using namespace we::Consts;
 
-ExampleWidget::ExampleWidget(WEBase *parent) { Q_UNUSED(parent) }
-ExampleWidget::~ExampleWidget() {}
-void ExampleWidget::receiveMessage(WMetaData &msg) {
-    if (msg.map[Data::Command] == "start") {
-        if (widget.isHidden())
-            widget.show();
-        else
-            widget.activateWindow();
-    }
-    widget.appCommand((QString) "\n--" +
-                      qvariant_cast<QString>(PPlugin->getMetaData(Plugin::Name)) +
-                      "@" +
-                      qvariant_cast<QString>(PPlugin->getMetaData(Plugin::Path)) +
-                      "--\nfrom:" + msg.from + "\ndest:" + msg.dest + "\nmsg:\n");
-    widget.appCommand(msg.map);
-    if (msg.map[Data::Command] == "clear") {
-        widget.setCommand(data);
-        if (widget.isHidden())
-            widget.show();
-        else
-            widget.activateWindow();
-    }
+using namespace we::Consts;
+using namespace we;
+
+/**
+ * @brief Constructs the ExampleWidget.
+ * @param parent The parent WEBase object (unused in current implementation).
+ */
+ExampleWidget::ExampleWidget(WEBase *parent) {
+    Q_UNUSED(parent);
+    PClass->widgetManager()->subscribe(
+        "ExamplePlugin.Append", this, (SubscribeFunc)[this](const WEvent &event) {
+            auto data = event.msg;
+            sendAppCommands(data);
+        });
 }
+
+/**
+ * @brief Destroys the ExampleWidget.
+ */
+ExampleWidget::~ExampleWidget() {}
+
+/**
+ * @brief Handles the start command: shows or raises the embedded dialog.
+ */
+void ExampleWidget::handleStartCommand() {
+    if (widget.isHidden())
+        widget.show();
+    else
+        widget.activateWindow();
+}
+
+/**
+ * @brief Sends a command to the embedded dialog.
+ * @param msg The message containing the command string.
+ */
+void ExampleWidget::sendAppCommands(WMessage &msg) {
+    widget.appCommand(msg.command);
+}
+
+/**
+ * @brief Clears the command text and shows the dialog.
+ */
+void ExampleWidget::handleClearCommand() {
+    widget.setCommand(data);
+    if (widget.isHidden())
+        widget.show();
+    else
+        widget.activateWindow();
+}
+
+/**
+ * @brief Initializes the widget by setting its metadata.
+ */
 void ExampleWidget::initWidget() {
-    this->setAttr(Widget::Name, "ExampleWidget");
+    PClass->widgetManager()->setAttr(this, Widget::Name, "ExampleWidget");
 }

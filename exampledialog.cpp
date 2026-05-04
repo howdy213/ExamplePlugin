@@ -1,11 +1,11 @@
 /**
  * @file exampledialog.cpp
- * @brief 示例对话框实现文件
+ * @brief Implementation file for the example dialog.
  * @author howdy213
- * @date 2026-1-30
- * @version 1.1.0
+ * @date 2026-05-04
+ * @version 2.0.0
  *
- * Copyright 2025-2026 howdy213
+ * @copyright Copyright 2025-2026 howdy213
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,34 +24,32 @@
 
 #include <Windows.h>
 
+/**
+ * @brief Constructs an ExampleDialog.
+ * @param parent The parent widget.
+ */
 ExampleDialog::ExampleDialog(QWidget *parent) : ui(new Ui::ExampleDialog) {
     Q_UNUSED(parent);
     ui->setupUi(this);
 }
 
+/**
+ * @brief Destroys the ExampleDialog.
+ */
 ExampleDialog::~ExampleDialog() { delete ui; }
 
-void ExampleDialog::setCommand(QMap<QString, QVariant> map) {
-    ui->textEdit->clear();
-    QString str = "";
-    for (auto it = map.begin(); it != map.end(); it++) {
-        str += it.key();
-        str += ":";
-        str += it->toString();
-        str += "\n";
-    }
+/**
+ * @brief Sets the command text in the dialog's text edit.
+ * @param str The text to set.
+ */
+void ExampleDialog::setCommand(QString str) {
     ui->textEdit->setText(str);
 }
-void ExampleDialog::appCommand(QMap<QString, QVariant> map) {
-    QString str = "";
-    for (auto it = map.begin(); it != map.end(); it++) {
-        str += it.key();
-        str += ":";
-        str += it->toString();
-        str += "\n";
-    }
-    appCommand(str);
-}
+
+/**
+ * @brief Appends a command string to the existing text.
+ * @param str The string to append.
+ */
 void ExampleDialog::appCommand(QString str) {
     QString org = ui->textEdit->toPlainText();
     str = org + str;

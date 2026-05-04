@@ -1,11 +1,11 @@
 /**
  * @file exampleplugin.cpp
- * @brief 示例插件实现文件
+ * @brief Implementation file for the example plugin.
  * @author howdy213
- * @date 2026-1-30
- * @version 1.1.0
+ * @date 2026-05-04
+ * @version 2.0.0
  *
- * Copyright 2025-2026 howdy213
+ * @copyright Copyright 2025-2026 howdy213
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,53 +20,77 @@
  * limitations under the License.
  */
 #include "exampleplugin.h"
+#include "WECore/service/wserviceproxy.h"
 #include "exampledialog.h"
 #include "examplewidget.h"
 
-#include "WECore/WPlugin/wplugin.h"
-#include "WECore/WPlugin/wplugindata.h"
-#include "WECore/WPlugin/wwidgetmanager.h"
+#include "WECore/plugin/wplugin.h"
+#include "WECore/plugin/wplugindata.h"
+#include "WECore/widget/wwidgetmanager.h"
+
+#include "../LightWidget/ILightMain.h"
 
 #include <QWidget>
 #include <Windows.h>
-using namespace we::Consts;
 
-///
-/// \brief ExamplePlugin::ExamplePlugin
-///
+using namespace LightWidget::Consts;
+using namespace we::Consts;
+using namespace we;
+
+/**
+ * @brief Constructs the ExamplePlugin object.
+ */
 ExamplePlugin::ExamplePlugin() {}
-///
-/// \brief ExamplePlugin::~ExamplePlugin
-///
+
+/**
+ * @brief Destroys the ExamplePlugin object.
+ */
 ExamplePlugin::~ExamplePlugin() {}
-///
-/// \brief ExamplePlugin::init
-/// \param msg
-/// \return
-///
-bool ExamplePlugin::init(WMetaData &msg) {
+
+/**
+ * @brief Initializes the plugin.
+ * @param msg Initialization message.
+ * @return True if initialization succeeded, false otherwise.
+ */
+bool ExamplePlugin::init(WMessage &msg) {
     PluginData::setData(qvariant_cast<WEBase *>(msg.map[Data::WEBase]));
     PluginData::setPlugin(qvariant_cast<WPlugin *>(msg.map[Data::Plugin]));
 
     auto widgetManager = PClass->widgetManager();
     widget = new ExampleWidget(PData);
-    widgetManager->addWidget(QUuid::createUuid(), widget);
+    widgetManager->addWidget(QUuid::createUuid(), widget, this);
 
     WPlugin *plugin = qvariant_cast<WPlugin *>(msg.map[Data::Plugin]);
     plugin->setMetaData(Plugin::Name, "Example");
+    plugin->setMetaData(Plugin::Author, "WidgetExplorer");
+
+    // Add a menu item to the main window
+    QAction *action = new QAction("Example: open", nullptr);
+    QObject::connect(action, &QAction::triggered,
+                     [this]() { widget->handleStartCommand(); });
+    WMessage msg2;
+    msg2.map[Key::MenuPath] = QVariant::fromValue(QString("Example"));
+    msg2.object = action;
+    WEvent extEvent(QString("ui.mainwindow.") + Event::MenuAction, msg2);
+    widgetManager->publish(extEvent);
+
     return true;
 }
-///
-/// \brief ExamplePlugin::recMsg
-/// \param msg
-///
-void ExamplePlugin::recMsg(WMetaData &msg) { widget->sendMessageCallback(msg); }
-///
-/// \brief ExamplePlugin::deinit
-/// \param msg
-/// \return
-///
-bool ExamplePlugin::deinit(WMetaData &msg) {
+
+/**
+ * @brief Receives messages sent to the plugin.
+ * @param msg The incoming message.
+ */
+void ExamplePlugin::recMsg(WMessage &msg) {
+    Q_UNUSED(msg);
+}
+
+/**
+ * @brief Deinitializes the plugin.
+ * @param msg Deinitialization message.
+ * @return True if deinitialization succeeded.
+ */
+bool ExamplePlugin::deinit(WMessage &msg) {
     Q_UNUSED(msg);
     return true;
 }
