@@ -47,7 +47,9 @@ ExampleWidget::ExampleWidget(WEBase *parent) {
 /**
  * @brief Destroys the ExampleWidget.
  */
-ExampleWidget::~ExampleWidget() {}
+ExampleWidget::~ExampleWidget() {
+    // Unsubscribe from the topic
+}
 
 /**
  * @brief Handles the start command: shows or raises the embedded dialog.

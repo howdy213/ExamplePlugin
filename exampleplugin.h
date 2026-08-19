@@ -36,7 +36,7 @@
 class ExamplePlugin : public QObject, public WPluginInterface {
 public:
     Q_OBJECT
-    Q_PLUGIN_METADATA(IID WPluginInterface_iid)
+    Q_PLUGIN_METADATA(IID WPluginInterface_iid FILE "metadata.json")
     Q_INTERFACES(WPluginInterface)
 public:
     ExamplePlugin();
@@ -47,6 +47,7 @@ public:
 
 private:
     ExampleWidget *widget = nullptr;
+    QAction *action=nullptr;
 };
 
 #endif // EXAMPLEPLUGIN_H

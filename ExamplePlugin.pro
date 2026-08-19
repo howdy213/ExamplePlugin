@@ -1,8 +1,9 @@
-QT += core gui widgets
+QT += core gui widgets qml
+QT += statemachine
+CONFIG += c++2b
 
 TEMPLATE = lib
 CONFIG += plugin
-CONFIG += c++20
 TARGET = ExamplePlugin
 
 LIBS += -luser32 -lshell32
@@ -34,6 +35,9 @@ HEADERS += \
     examplewidget.h
 FORMS += \
     exampledialog.ui
+
+DISTFILES += \
+    metadata.json
 
 
 

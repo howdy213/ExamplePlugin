@@ -65,7 +65,7 @@ bool ExamplePlugin::init(WMessage &msg) {
     plugin->setMetaData(Plugin::Author, "WidgetExplorer");
 
     // Add a menu item to the main window
-    QAction *action = new QAction("Example: open", nullptr);
+    action = new QAction("Example: open", nullptr);
     QObject::connect(action, &QAction::triggered,
                      [this]() { widget->handleStartCommand(); });
     WMessage msg2;
@@ -92,5 +92,24 @@ void ExamplePlugin::recMsg(WMessage &msg) {
  */
 bool ExamplePlugin::deinit(WMessage &msg) {
     Q_UNUSED(msg);
+    
+    // Clean up widget if it exists
+    if (widget) {
+        WMessage msg2;
+        msg2.map[Key::MenuPath] = QVariant::fromValue(QString("Example"));
+        msg2.map[Key::MenuOpType] = QVariant::fromValue(QString(Key::MenuOpDelete));
+        msg2.object = action;
+        WEvent extEvent(QString("ui.mainwindow.") + Event::MenuAction, msg2);
+        PClass->widgetManager()->publish(extEvent);
+        PClass->widgetManager()->unsubscribe(widget,"ExamplePlugin.Append");
+        widget->close();
+        widget->deleteLater();
+        widget = nullptr;
+    }
+    
+    // Clear plugin data
+    PluginData::setData(nullptr);
+    PluginData::setPlugin(nullptr);
+
     return true;
 }
